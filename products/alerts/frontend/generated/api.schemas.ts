@@ -162,6 +162,46 @@ export interface ZScoreDetectorConfigApi {
     window?: number | null
 }
 
+export type MADDetectorConfigApiType = (typeof MADDetectorConfigApiType)[keyof typeof MADDetectorConfigApiType]
+
+export const MADDetectorConfigApiType = {
+    Mad: 'mad',
+} as const
+
+export interface MADDetectorConfigApi {
+    /**
+     * Modified z-score threshold for anomaly detection (default: 3.5)
+     * @nullable
+     */
+    threshold?: number | null
+    type?: MADDetectorConfigApiType
+    /**
+     * Rolling window size for calculating median/MAD (default: 30)
+     * @nullable
+     */
+    window?: number | null
+}
+
+export type IQRDetectorConfigApiType = (typeof IQRDetectorConfigApiType)[keyof typeof IQRDetectorConfigApiType]
+
+export const IQRDetectorConfigApiType = {
+    Iqr: 'iqr',
+} as const
+
+export interface IQRDetectorConfigApi {
+    /**
+     * IQR multiplier for fence calculation (default: 1.5, use 3.0 for far outliers)
+     * @nullable
+     */
+    multiplier?: number | null
+    type?: IQRDetectorConfigApiType
+    /**
+     * Rolling window size for calculating quartiles (default: 30)
+     * @nullable
+     */
+    window?: number | null
+}
+
 export type ThresholdDetectorConfigApiType =
     (typeof ThresholdDetectorConfigApiType)[keyof typeof ThresholdDetectorConfigApiType]
 
@@ -183,10 +223,99 @@ export interface ThresholdDetectorConfigApi {
     upper_bound?: number | null
 }
 
+export type ECODDetectorConfigApiType = (typeof ECODDetectorConfigApiType)[keyof typeof ECODDetectorConfigApiType]
+
+export const ECODDetectorConfigApiType = {
+    Ecod: 'ecod',
+} as const
+
+export interface ECODDetectorConfigApi {
+    /**
+     * Expected proportion of outliers (default: 0.1)
+     * @nullable
+     */
+    contamination?: number | null
+    type?: ECODDetectorConfigApiType
+}
+
+export type COPODDetectorConfigApiType = (typeof COPODDetectorConfigApiType)[keyof typeof COPODDetectorConfigApiType]
+
+export const COPODDetectorConfigApiType = {
+    Copod: 'copod',
+} as const
+
+export interface COPODDetectorConfigApi {
+    /**
+     * Expected proportion of outliers (default: 0.1)
+     * @nullable
+     */
+    contamination?: number | null
+    type?: COPODDetectorConfigApiType
+}
+
+export type IsolationForestDetectorConfigApiType =
+    (typeof IsolationForestDetectorConfigApiType)[keyof typeof IsolationForestDetectorConfigApiType]
+
+export const IsolationForestDetectorConfigApiType = {
+    IsolationForest: 'isolation_forest',
+} as const
+
+export interface IsolationForestDetectorConfigApi {
+    /**
+     * Expected proportion of outliers (default: 0.1)
+     * @nullable
+     */
+    contamination?: number | null
+    /**
+     * Number of trees in the forest (default: 100)
+     * @nullable
+     */
+    n_estimators?: number | null
+    type?: IsolationForestDetectorConfigApiType
+}
+
+export type MethodApi = (typeof MethodApi)[keyof typeof MethodApi]
+
+export const MethodApi = {
+    Largest: 'largest',
+    Mean: 'mean',
+    Median: 'median',
+} as const
+
+export type KNNDetectorConfigApiType = (typeof KNNDetectorConfigApiType)[keyof typeof KNNDetectorConfigApiType]
+
+export const KNNDetectorConfigApiType = {
+    Knn: 'knn',
+} as const
+
+export interface KNNDetectorConfigApi {
+    /**
+     * Expected proportion of outliers (default: 0.1)
+     * @nullable
+     */
+    contamination?: number | null
+    /** Distance method: 'largest', 'mean', 'median' (default: 'largest') */
+    method?: MethodApi | null
+    /**
+     * Number of neighbors to consider (default: 5)
+     * @nullable
+     */
+    n_neighbors?: number | null
+    type?: KNNDetectorConfigApiType
+}
+
 /**
  * Detector configuration types
  */
-export type DetectorConfigApi = ZScoreDetectorConfigApi | ThresholdDetectorConfigApi
+export type DetectorConfigApi =
+    | ZScoreDetectorConfigApi
+    | MADDetectorConfigApi
+    | IQRDetectorConfigApi
+    | ThresholdDetectorConfigApi
+    | ECODDetectorConfigApi
+    | COPODDetectorConfigApi
+    | IsolationForestDetectorConfigApi
+    | KNNDetectorConfigApi
 
 /**
  * * `hourly` - hourly
