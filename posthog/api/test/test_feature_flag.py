@@ -5467,6 +5467,45 @@ class TestFeatureFlag(APIBaseTest, ClickhouseTestMixin):
         assert response["results"][0]["key"] == "stale_with_explicit_null"
         assert response["results"][0]["status"] == "STALE"
 
+    def test_get_flags_with_stale_filter_empty_multivariate_dict(self):
+        # Regression test for GitHub issue #40755
+        # Flags with empty multivariate dict {} should be treated as boolean flags
+        # and be correctly identified as stale when fully rolled out
+        # No last_called_at so it falls back to config-based detection
+        with freeze_time("2024-01-01"):
+            FeatureFlag.objects.create(
+                team=self.team,
+                created_by=self.user,
+                key="stale_with_empty_multivariate",
+                active=True,
+                filters={
+                    "groups": [{"rollout_percentage": 100, "properties": []}],
+                    "multivariate": {},  # Empty dict - should be treated as boolean flag
+                    "payloads": {},
+                },
+            )
+
+        # Create a non-stale flag with empty multivariate dict (recent)
+        FeatureFlag.objects.create(
+            team=self.team,
+            created_by=self.user,
+            key="recent_with_empty_multivariate",
+            active=True,
+            filters={
+                "groups": [{"rollout_percentage": 100, "properties": []}],
+                "multivariate": {},
+                "payloads": {},
+            },
+            last_called_at=datetime.now(UTC) - timedelta(days=1),
+        )
+
+        filtered_flags_list = self.client.get("/api/projects/@current/feature_flags?active=STALE")
+        response = filtered_flags_list.json()
+
+        assert len(response["results"]) == 1
+        assert response["results"][0]["key"] == "stale_with_empty_multivariate"
+        assert response["results"][0]["status"] == "STALE"
+
     def test_get_flags_with_evaluation_runtime_filter(self):
         # Create flags with different evaluation runtimes
         FeatureFlag.objects.create(
